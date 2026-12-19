@@ -1,0 +1,11 @@
+<resources>
+    <color name="bg_top">#090F1D</color>
+    <color name="bg_bottom">#141E33</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="live_red">#FF3B30</color>
+    <color name="focus_border">#FFD600</color>
+    <color name="overlay_scrim">#CC050914</color>
+    <color name="loading_card_bg">#1A243B</color>
+    <color name="error_bg">#7F1D1D</color>
+</resources>

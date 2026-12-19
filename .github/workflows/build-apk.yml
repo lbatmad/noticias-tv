@@ -1,0 +1,57 @@
+name: Compilar Noticias APK
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "canales.json"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Android TV APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Compilar APK de Android TV
+        run: gradle assembleRelease --no-daemon
+
+      - name: Preparar Noticias.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Noticias.apk
+
+      - name: Subir APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Noticias-APK
+          path: Noticias.apk
+          retention-days: 90
+
+      - name: Publicar descarga directa en Release latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Noticias.apk --clobber
+          else
+            gh release create latest Noticias.apk \
+              --title "Noticias para Android TV" \
+              --notes "Descargá **Noticias.apk** e instalalo en tu Android TV."
+          fi

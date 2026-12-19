@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.NoticiasTV" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_screen</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorPrimary">#0277BD</item>
+        <item name="android:colorAccent">#FFD600</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+    </style>
+</resources>
