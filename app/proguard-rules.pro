@@ -1,1 +1,4 @@
-# Keep nothing extra needed; org.json and Android framework classes are preserved by default.
+-keepattributes *Annotation*
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}

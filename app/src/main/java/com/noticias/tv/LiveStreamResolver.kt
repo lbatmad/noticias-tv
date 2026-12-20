@@ -31,6 +31,18 @@ object LiveStreamResolver {
     private val videoDetailsIdRegex =
         Regex("\"videoDetails\"\\s*:\\s*\\{\\s*\"videoId\"\\s*:\\s*\"([A-Za-z0-9_-]{11})\"")
 
+    private val watchParamIdRegex =
+        Regex("[?&]v=([A-Za-z0-9_-]{11})")
+
+    private val shortUrlIdRegex =
+        Regex("(?:youtu\\.be/|/embed/|/shorts/|/live/)([A-Za-z0-9_-]{11})")
+
+    fun extractVideoId(url: String): String? {
+        watchParamIdRegex.find(url)?.groupValues?.getOrNull(1)?.let { return it }
+        shortUrlIdRegex.find(url)?.groupValues?.getOrNull(1)?.let { return it }
+        return null
+    }
+
     fun prewarm(channels: List<Channel>, scope: CoroutineScope) {
         channels.forEach { channel ->
             if (needsLiveResolution(channel.url)) {

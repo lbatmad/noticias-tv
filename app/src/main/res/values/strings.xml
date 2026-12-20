@@ -5,6 +5,7 @@
     <string name="pill_live">EN VIVO</string>
     <string name="pill_watch_now">▶  VER AHORA</string>
     <string name="opening_channel">Abriendo %1$s…</string>
+    <string name="player_osd_hint">◀ ▶ Cambiar canal   •   ATRÁS Volver a los canales</string>
     <string name="error_no_internet">Sin conexión a internet. Revisá el Wi‑Fi de la tele.</string>
     <string name="error_no_youtube">No se encontró la app de YouTube instalada en esta tele.</string>
     <string name="error_generic">No se pudo abrir %1$s. Probá de nuevo.</string>

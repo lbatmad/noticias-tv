@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -35,6 +36,17 @@ class MainActivity : AppCompatActivity() {
     private var lastFocusedChannelId: String? = null
     private var launchJob: Job? = null
     private var hideErrorJob: Job? = null
+
+    private val playerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val returnedId = result.data?.getStringExtra(PlayerActivity.EXTRA_CHANNEL_ID)
+        if (!returnedId.isNullOrBlank()) {
+            lastFocusedChannelId = returnedId
+        }
+        setLoading(false)
+        restoreFocus()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -251,14 +263,21 @@ class MainActivity : AppCompatActivity() {
         launchJob = lifecycleScope.launch {
             try {
                 val targetUrl = LiveStreamResolver.resolve(channel.url)
-                val opened = YouTubeLauncher.openUrl(this@MainActivity, targetUrl)
-                if (!opened) {
+                val videoId = LiveStreamResolver.extractVideoId(targetUrl)
+                if (videoId != null) {
                     setLoading(false)
-                    showError(getString(R.string.error_no_youtube))
+                    playerLauncher.launch(
+                        PlayerActivity.createIntent(this@MainActivity, channel.id, videoId)
+                    )
                 } else {
-                    // Si YouTube tarda un instante en pasar al frente, ocultar overlay con seguridad
-                    delay(1500)
-                    setLoading(false)
+                    val opened = YouTubeLauncher.openUrl(this@MainActivity, targetUrl)
+                    if (!opened) {
+                        setLoading(false)
+                        showError(getString(R.string.error_no_youtube))
+                    } else {
+                        delay(1500)
+                        setLoading(false)
+                    }
                 }
             } catch (_: Exception) {
                 setLoading(false)
